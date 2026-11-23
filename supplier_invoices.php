@@ -202,11 +202,12 @@ require __DIR__ . '/includes/header.php';
                 <table class="table" id="items-table" style="width: 100%; min-width: 650px;">
                     <thead>
                         <tr>
-                            <th style="width: 25%;">Description</th>
-                            <th style="width: 8%;">Qty</th>
-                            <th style="width: 12%;">Unit Price</th>
-                            <th style="width: 35%;">GL Account (Debit) *</th>
-                            <th style="width: 10%;">Total</th>
+                            <!-- ADJUSTED WIDTHS HERE -->
+                            <th style="width: 20%;">Description</th>
+                            <th style="width: 15%;">Qty</th>
+                            <th style="width: 15%;">Unit Price</th>
+                            <th style="width: 25%;">GL Account (Debit) *</th>
+                            <th style="width: 15%;">Total</th>
                             <th style="width: 5%;"></th>
                         </tr>
                     </thead>

@@ -76,18 +76,33 @@ require __DIR__ . '/includes/header.php';
             </tbody></table></div>
         <?php endif; ?>
     </article>
+    
     <article class="panel quick-panel">
         <div class="panel-heading"><div><h2>Quick actions</h2><p>Common tasks</p></div></div>
         <?php $quickActions = [];
         if (in_array(current_user()['role'], ['admin','manager','inventory','procurement'], true)) {
-            $quickActions[] = ['products.php', '＋', 'Add a product', 'Create a product record'];
-            $quickActions[] = ['stock.php', '↕', 'Record stock movement', 'Receive or issue inventory'];
+            // BACK TO 3 ITEMS (Link, Title, Description)
+            $quickActions[] = ['products.php', 'Add a product', 'Create a product record'];
+            $quickActions[] = ['stock.php', 'Record stock movement', 'Receive or issue inventory'];
         }
-        if (in_array(current_user()['role'], ['admin','manager','sales'], true)) $quickActions[] = ['customers.php', '♙', 'Add a customer', 'Keep customer details together'];
-        if (in_array(current_user()['role'], ['admin','manager','procurement'], true)) $quickActions[] = ['suppliers.php', '⇄', 'Add a supplier', 'Maintain supplier records'];
+        if (in_array(current_user()['role'], ['admin','manager','sales'], true)) {
+            $quickActions[] = ['customers.php', 'Add a customer', 'Keep customer details together'];
+        }
+        if (in_array(current_user()['role'], ['admin','manager','procurement'], true)) {
+            $quickActions[] = ['suppliers.php', 'Add a supplier', 'Maintain supplier records'];
+        }
+        
         foreach ($quickActions as $action): ?>
-        <a class="quick-action" href="<?= e($action[0]) ?>"><span class="quick-icon"><?= e($action[1]) ?></span><span><strong><?= e($action[2]) ?></strong><small><?= e($action[3]) ?></small></span><span class="quick-arrow">→</span></a>
+        <a class="quick-action" href="<?= e($action[0]) ?>">
+            <!-- ICON REMOVED HERE -->
+            <span>
+                <strong><?= e($action[1]) ?></strong>
+                <small><?= e($action[2]) ?></small>
+            </span>
+            <span class="quick-arrow">→</span>
+        </a>
         <?php endforeach; ?>
+        
         <?php if (!$quickActions): ?><div class="empty-state compact"><strong>Your workspace is being prepared</strong><p>The finance and HR screens are planned for upcoming development sprints.</p></div><?php endif; ?>
     </article>
 </section>
@@ -190,8 +205,5 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 </script>
-
-
-
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
