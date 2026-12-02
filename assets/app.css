@@ -1127,7 +1127,6 @@ td strong{
 .print-header { 
     display: none; 
 }
-/* Invoice Document Styles */
 .invoice-header {
     display: flex;
     justify-content: space-between;
@@ -1200,7 +1199,6 @@ td strong{
     margin: 0.25rem 0;
 }
 
-/* Print-specific styles to only print the invoice document */
 @media print {
     .sidebar, .topbar, .order-banner, .form-panel, .panel-heading {
         display: none !important;

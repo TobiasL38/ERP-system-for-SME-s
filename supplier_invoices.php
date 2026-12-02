@@ -5,11 +5,9 @@ require_roles(['admin', 'manager', 'procurement']);
 $pageTitle = 'Supplier Invoices';
 $error = '';
 
-// Catch the URL parameters from the PO page
 $prefillPoId = isset($_GET['po_id']) ? (int)$_GET['po_id'] : 0;
 $prefillSupplierId = isset($_GET['supplier_id']) ? (int)$_GET['supplier_id'] : 0;
 
-// Fetch PO Items for Auto-fill
 $poItems = [];
 if ($prefillPoId) {
     $sql = "SELECT p.name AS description, poi.quantity_ordered AS quantity, poi.unit_cost AS unit_price 
@@ -28,14 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $action = $_POST['action'] ?? 'save_invoice';
 
-        // =====================================================================
-        // WORKFLOW ACTION: UPDATE STATUS (Approve / Mark as Paid)
-        // =====================================================================
+       
         if ($action === 'update_status') {
             $invId = (int)$_POST['invoice_id'];
             $newStatus = post_string('new_status', 50);
             
-            // Fetch invoice details for validation and GL posting
             $invStmt = db()->prepare('SELECT * FROM supplier_invoices WHERE id = ?');
             $invStmt->execute([$invId]);
             $invoice = $invStmt->fetch();
@@ -44,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($newStatus === 'Approved' && $invoice['status'] === 'Draft') {
                 
-                // 1. Three-Way Matching Validation
                 if ($invoice['po_id']) {
                     $billedStmt = db()->prepare("SELECT SUM(total_amount) FROM supplier_invoices WHERE po_id = ? AND status != 'Draft' AND id != ?");
                     $billedStmt->execute([$invoice['po_id'], $invId]);
@@ -59,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                // 2. Post to General Ledger
                 $apStmt = db()->query("SELECT id FROM accounts WHERE account_name LIKE '%accounts payable%' AND is_active = 1 LIMIT 1");  
                 $apAccountId = $apStmt->fetchColumn();
 
@@ -71,21 +64,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $jeStmt = db()->prepare('INSERT INTO journal_entries (entry_reference, account_id, entry_date, description, debit, credit, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)');
                 
-                // Fetch items to get the GL accounts to debit
                 $itemStmt = db()->prepare('SELECT * FROM supplier_invoice_items WHERE invoice_id = ?');
                 $itemStmt->execute([$invId]);
                 $items = $itemStmt->fetchAll();
 
-                // A. Debit Expenses/Assets
                 foreach ($items as $item) {
                     $jeStmt->execute([$entryRef, $item['account_id'], $invoice['invoice_date'], $entryDesc, $item['total_price'], 0.00, $userId]);
                 }
 
-                // B. Credit Accounts Payable
                 $jeStmt->execute([$entryRef, $apAccountId, $invoice['invoice_date'], $entryDesc, 0.00, $invoice['total_amount'], $userId]);
             }
 
-            // Update the status
             db()->prepare('UPDATE supplier_invoices SET status = ? WHERE id = ?')->execute([$newStatus, $invId]);
             
             db()->commit();
@@ -93,9 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('supplier_invoices.php');
         }
 
-        // =====================================================================
-        // DEFAULT ACTION: SAVE NEW INVOICE AS DRAFT
-        // =====================================================================
+        
         if ($action === 'save_invoice') {
             $supplierId = (int) $_POST['supplier_id'];
             $poId = !empty($_POST['po_id']) ? (int) $_POST['po_id'] : null;
@@ -107,7 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Supplier, Invoice Number, and Date are required.');
             }
 
-            // Insert as Draft
             $stmt = db()->prepare('INSERT INTO supplier_invoices (supplier_id, po_id, invoice_number, invoice_date, due_date, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)');
             $stmt->execute([$supplierId, $poId, $invNumber, $invDate, $dueDate, 'Draft', current_user()['id']]);
             $invoiceId = (int) db()->lastInsertId();
@@ -202,7 +188,6 @@ require __DIR__ . '/includes/header.php';
                 <table class="table" id="items-table" style="width: 100%; min-width: 650px;">
                     <thead>
                         <tr>
-                            <!-- ADJUSTED WIDTHS HERE -->
                             <th style="width: 20%;">Description</th>
                             <th style="width: 15%;">Qty</th>
                             <th style="width: 15%;">Unit Price</th>

@@ -26,7 +26,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int) ($_POST['id'] ?? 0);
             $isActive = (int) ($_POST['is_active'] ?? 1);
             
-            // Check if we are deactivating an account that has journal entries
             if ($isActive === 0) {
                 $check = db()->prepare('SELECT COUNT(*) FROM journal_entries WHERE account_id=?');
                 $check->execute([$id]);

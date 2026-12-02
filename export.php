@@ -72,26 +72,21 @@ if ($reportType === 'pl') {
     }
 }
 
-// ==========================================
-// EXCEL OUTPUT LOGIC
-// ==========================================
 
-// 1. Set headers to force download as an Excel file
 header("Content-Type: application/vnd.ms-excel; charset=utf-8");
 header("Content-Disposition: attachment; filename=\"$filename\"");
 header("Pragma: no-cache");
 header("Expires: 0");
 
-// 2. Add a UTF-8 BOM so Excel reads special characters (like KSh) correctly
+
 echo "\xEF\xBB\xBF"; 
 
-// 3. Output the HTML table
+
 ?>
 <html>
 <head>
     <meta charset="utf-8">
     <style>
-        /* Styling so it looks good when opened in Excel */
         table { border-collapse: collapse; width: 100%; }
         th { background-color: #1c3150; color: #ffffff; font-weight: bold; text-align: left; padding: 8px; }
         td { border: 1px solid #dddddd; padding: 8px; }
@@ -125,4 +120,4 @@ echo "\xEF\xBB\xBF";
 </body>
 </html>
 <?php
-exit; // Stop script execution so no other code runs
+exit; 

@@ -33,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $new = $previous + $amount;
             $delta = $amount;
         } elseif ($type === 'OUT') {
-            // CHANGED: Display current stock as whole number
             if ($amount > $previous) throw new RuntimeException('Stock-out quantity exceeds current stock. Current stock: ' . number_format($previous, 0));
             $new = $previous - $amount;
             $delta = -$amount;
@@ -45,7 +44,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('INSERT INTO stock_movements (product_id, movement_type, quantity, previous_quantity, new_quantity, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$productId, $type, $delta, $previous, $new, $notes ?: null, current_user()['id']]);
         db()->commit();
         
-        // CHANGED: Display new balance as whole number
         flash('success', 'Stock movement recorded for ' . $row['name'] . '. New balance: ' . number_format($new, 0) . '.');
         redirect('stock.php');
     } catch (RuntimeException $exception) {
@@ -70,7 +68,6 @@ require __DIR__ . '/includes/header.php';
             <div><label for="product_id">Product *</label><select id="product_id" name="product_id" required><option value="">Choose a product</option><?php foreach ($products as $product): ?><option value="<?= (int) $product['id'] ?>" <?= (int) ($_POST['product_id'] ?? 0) === (int) $product['id'] ? 'selected' : '' ?>><?= e($product['sku'] . ' — ' . $product['name'] . ' (stock: ' . number_format((float) $product['quantity'], 0) . ')') ?></option><?php endforeach; ?></select></div>
             <div><label for="movement_type">Movement type *</label><select id="movement_type" name="movement_type" required><option value="IN">Stock in — receiving or opening stock</option><option value="OUT" <?= ($_POST['movement_type'] ?? '') === 'OUT' ? 'selected' : '' ?>>Stock out — issue or write-off</option><option value="COUNT" <?= ($_POST['movement_type'] ?? '') === 'COUNT' ? 'selected' : '' ?>>Stock count — set actual counted balance</option></select><small class="field-help">For Stock count, enter the actual quantity physically counted.</small></div>
             
-            <!-- CHANGED: Placeholder is now "0" instead of "0.00" -->
             <div><label for="quantity">Quantity *</label><input id="quantity" name="quantity" type="number" min="0" step="1" required value="<?= e($_POST['quantity'] ?? '') ?>" placeholder="0"></div>
             
             <div><label for="notes">Notes / reference</label><textarea id="notes" name="notes" rows="3" maxlength="500" placeholder="e.g. Opening balance, delivery note number"><?= e($_POST['notes'] ?? '') ?></textarea></div>
@@ -82,7 +79,6 @@ require __DIR__ . '/includes/header.php';
         <div class="panel-heading"><div><h2>Current stock levels</h2><p><?= count($products) ?> active product(s)</p></div></div>
         <div class="table-wrap"><table><thead><tr><th>Product</th><th>Available</th><th>Reorder level</th><th>Status</th></tr></thead><tbody>
         
-        <!-- CHANGED: Available and Reorder levels now use 0 decimal places -->
         <?php foreach ($products as $product): $low = (float) $product['quantity'] <= (float) $product['reorder_level']; ?><tr><td><strong><?= e($product['name']) ?></strong><small class="table-subtext"><?= e($product['sku']) ?></small></td><td><?= e(number_format((float) $product['quantity'], 0)) ?></td><td><?= e(number_format((float) $product['reorder_level'], 0)) ?></td><td><span class="pill pill-<?= $low ? 'warning' : 'success' ?>"><?= $low ? 'Low stock' : 'In stock' ?></span></td></tr><?php endforeach; ?>
         <?php if (!$products): ?><tr><td colspan="4" class="empty-cell">No products yet.</td></tr><?php endif; ?>
         </tbody></table></div>

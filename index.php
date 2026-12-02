@@ -81,7 +81,6 @@ require __DIR__ . '/includes/header.php';
         <div class="panel-heading"><div><h2>Quick actions</h2><p>Common tasks</p></div></div>
         <?php $quickActions = [];
         if (in_array(current_user()['role'], ['admin','manager','inventory','procurement'], true)) {
-            // BACK TO 3 ITEMS (Link, Title, Description)
             $quickActions[] = ['products.php', 'Add a product', 'Create a product record'];
             $quickActions[] = ['stock.php', 'Record stock movement', 'Receive or issue inventory'];
         }
@@ -94,7 +93,6 @@ require __DIR__ . '/includes/header.php';
         
         foreach ($quickActions as $action): ?>
         <a class="quick-action" href="<?= e($action[0]) ?>">
-            <!-- ICON REMOVED HERE -->
             <span>
                 <strong><?= e($action[1]) ?></strong>
                 <small><?= e($action[2]) ?></small>

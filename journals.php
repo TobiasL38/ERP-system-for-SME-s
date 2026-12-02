@@ -89,7 +89,6 @@ require __DIR__ . '/includes/header.php';
         </div>
         
         <div id="journal-lines">
-            <!-- Default 2 lines -->
             <div class="journal-row">
                 <select name="account_id[]" required>
                     <option value="">Select Account</option>

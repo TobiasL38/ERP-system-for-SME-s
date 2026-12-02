@@ -18,12 +18,10 @@ $navItems = [
     ['file' => 'employees.php', 'label' => 'Employees', 'roles' => ['admin','manager','hr']],
     ['file' => 'attendance.php', 'label' => 'Attendance', 'roles' => ['admin','manager','hr']],
     ['file' => 'leave.php', 'label' => 'Leave requests', 'roles' => ['admin','manager','hr']],
-]; // <--- The array is properly closed here
+]; 
 
-// Filter items by the current user's role
 $navItems = array_values(array_filter($navItems, static fn(array $item): bool => in_array($role, $item['roles'] ?? [], true)));
 
-// Add Admin-only links OUTSIDE the array
 if ($role === 'admin') {
     $navItems[] = ['file' => 'users.php', 'label' => 'User accounts'];
     $navItems[] = ['file' => 'settings.php', 'label' => 'System Settings'];

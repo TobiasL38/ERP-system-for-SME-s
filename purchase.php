@@ -52,7 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([$id, $productId, $qty, $cost, $line]);
             }
             
-            // Recalculate PO total
             $sum = db()->prepare('SELECT COALESCE(SUM(line_total),0) FROM purchase_order_items WHERE purchase_order_id=?');
             $sum->execute([$id]);
             $total = (float) $sum->fetchColumn();
@@ -118,11 +117,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Cannot receive more than ordered. Remaining: ' . number_format($remaining, 2));
             }
 
-            // 1. Update PO Item
             $newReceived = (float) $item['quantity_received'] + $receiveQty;
             db()->prepare('UPDATE purchase_order_items SET quantity_received=? WHERE id=?')->execute([$newReceived, $itemId]);
 
-            // 2. Update Inventory
             $invStmt = db()->prepare('SELECT quantity FROM inventory WHERE product_id=? FOR UPDATE');
             $invStmt->execute([$item['product_id']]);
             $currentStock = (float) ($invStmt->fetchColumn() ?: 0);
@@ -130,11 +127,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             db()->prepare('UPDATE inventory SET quantity=?, updated_at=NOW() WHERE product_id=?')->execute([$newStock, $item['product_id']]);
 
-            // 3. Log Stock Movement
             db()->prepare('INSERT INTO stock_movements (product_id, movement_type, quantity, previous_quantity, new_quantity, notes, created_by) VALUES (?, "IN", ?, ?, ?, ?, ?)')
                 ->execute([$item['product_id'], $receiveQty, $currentStock, $newStock, 'Received from PO ' . $order['po_number'], current_user()['id']]);
 
-            // 4. Update PO Status based on all items
             $allItems = db()->prepare('SELECT quantity_ordered, quantity_received FROM purchase_order_items WHERE purchase_order_id=?');
             $allItems->execute([$id]);
             $isFullyReceived = true;

@@ -25,7 +25,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('SKU and product name are required.');
             }
             
-            // STRICT INTEGER VALIDATION
             if (filter_var($priceRaw, FILTER_VALIDATE_INT) === false || (int)$priceRaw < 0 || 
                 filter_var($costRaw, FILTER_VALIDATE_INT) === false || (int)$costRaw < 0 || 
                 filter_var($reorderRaw, FILTER_VALIDATE_INT) === false || (int)$reorderRaw < 0) {
@@ -118,7 +117,6 @@ require __DIR__ . '/includes/header.php';
 
             <div><label for="description">Description</label><textarea id="description" name="description" rows="3" maxlength="1000" placeholder="Optional product details" autocomplete="off"><?= e($editing['description'] ?? '') ?></textarea></div>
             
-            <!-- CHANGED: step="1" and cast values to int for display -->
             <div class="field-grid three-cols">
                 <div><label for="unit_price">Selling price (KSh) *</label><input id="unit_price" name="unit_price" type="number" min="0" step="1" required value="<?= e((int)($editing['unit_price'] ?? 0)) ?>"></div>
                 <div><label for="cost_price">Unit cost (KSh)</label><input id="cost_price" name="cost_price" type="number" min="0" step="1" value="<?= e((int)($editing['cost_price'] ?? 0)) ?>"></div>

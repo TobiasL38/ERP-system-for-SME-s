@@ -254,7 +254,7 @@ CREATE TABLE IF NOT EXISTS journal_entries (
     INDEX idx_journal_ref_date (entry_reference, entry_date)
 ) ENGINE=InnoDB;
 
--- Initial local development account. Change this password immediately after the first sign-in.
+
 INSERT INTO users (full_name, username, email, password_hash, role, status)
 VALUES ('System Administrator', 'admin', 'admin@example.com', '$2y$12$6JOpN.taUvmPH26qlB0jV.8iN9xf.ftm2q0dVpJfgeaJcLvJf36o6', 'admin', 'active')
 ON DUPLICATE KEY UPDATE username = VALUES(username);

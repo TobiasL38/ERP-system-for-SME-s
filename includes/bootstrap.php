@@ -231,6 +231,6 @@ function log_action(string $action, string $details = ''): void
             $_SERVER['REMOTE_ADDR'] ?? null
         ]);
     } catch (Throwable $e) {
-        // Silently fail so audit logging doesn't break the app
+
     }
 }

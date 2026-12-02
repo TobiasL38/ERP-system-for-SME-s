@@ -129,7 +129,6 @@ require __DIR__ . '/includes/header.php';
 </section>
 
 <section class="split-layout">
-    <!-- LEFT PANEL: Record Payment -->
     <article class="panel form-panel">
         <div class="panel-heading"><div><h2>Record payment</h2><p>Balance: <?= e(money($balance)) ?></p></div></div>
         <?php if ($invoice['status'] === 'paid'): ?>
@@ -171,10 +170,8 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
     </article>
 
-    <!-- RIGHT PANEL: Invoice Document (Using Inline Styles for guaranteed layout) -->
     <article class="panel list-panel">
         
-        <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0;">
             <div style="font-size: 1.5rem; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 1px;">
                 <?= e(get_setting('company_name', 'YOUR LOGO')) ?>
@@ -190,10 +187,8 @@ require __DIR__ . '/includes/header.php';
             <strong>Date:</strong> <?= e(format_day($invoice['invoice_date'])) ?>
         </div>
 
-        <!-- Billed To & From (Forced side-by-side layout) -->
         <div style="display: flex; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 8px;">
             
-            <!-- Billed To (Customer) -->
             <div style="flex: 1;">
                 <h3 style="font-size: 0.85rem; text-transform: uppercase; color: #64748b; margin-top: 0; margin-bottom: 0.5rem; letter-spacing: 0.5px;">Billed to:</h3>
                 <p style="margin: 0 0 0.5rem 0; font-weight: 700; color: #0f172a; font-size: 0.95rem;"><?= e($invoice['customer_name']) ?></p>
@@ -206,7 +201,6 @@ require __DIR__ . '/includes/header.php';
                 </p>
             </div>
             
-            <!-- From (Your Company) -->
             <div style="flex: 1;">
                 <h3 style="font-size: 0.85rem; text-transform: uppercase; color: #64748b; margin-top: 0; margin-bottom: 0.5rem; letter-spacing: 0.5px;">From:</h3>
                 <p style="margin: 0 0 0.5rem 0; font-weight: 700; color: #0f172a; font-size: 0.95rem;"><?= e(get_setting('company_name', 'SME ERP Solutions')) ?></p>
@@ -216,7 +210,6 @@ require __DIR__ . '/includes/header.php';
 
         </div>
 
-        <!-- Items Table -->
         <div class="table-wrap">
             <table>
                 <thead>
@@ -240,7 +233,6 @@ require __DIR__ . '/includes/header.php';
             </table>
         </div>
 
-        <!-- Totals -->
         <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
             <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; color: #475569;"><span>Subtotal</span><span><?= e(money($invoice['subtotal'])) ?></span></div>
             <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; color: #475569;"><span>VAT (<?= e(number_format((float) $invoice['vat_rate'], 2)) ?>%)</span><span><?= e(money($invoice['tax_amount'])) ?></span></div>
@@ -249,7 +241,6 @@ require __DIR__ . '/includes/header.php';
             <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; font-weight: 700; border-top: 1px solid #cbd5e1; color: #0f172a; font-size: 1.1rem;"><span>Balance due</span><span><?= e(money($balance)) ?></span></div>
         </div>
 
-        <!-- Footer Notes -->
         <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px dashed #cbd5e1; font-size: 0.9rem; color: #475569;">
             <p style="margin: 0.25rem 0;">
                 <strong>Payment method:</strong> 
